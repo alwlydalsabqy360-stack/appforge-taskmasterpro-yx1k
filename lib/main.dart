@@ -26,7 +26,7 @@ class MilkyTasksApp extends StatelessWidget {
         return MaterialApp(
           title: 'مهامي الحليبية',
           debugShowCheckedModeBanner: false,
-          locale: const Locale('ar'),
+          locale: controller.locale,
           supportedLocales: const [
             Locale('ar'),
             Locale('en'),
@@ -74,21 +74,21 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.check_box_outlined),
-            selectedIcon: Icon(Icons.check_box_rounded),
-            label: 'المهام',
+            icon: const Icon(Icons.check_box_outlined),
+            selectedIcon: const Icon(Icons.check_box_rounded),
+            label: widget.controller.locale.languageCode == 'ar' ? 'المهام' : 'Tasks',
           ),
           NavigationDestination(
-            icon: Icon(Icons.timer_outlined),
-            selectedIcon: Icon(Icons.timer_rounded),
-            label: 'التركيز',
+            icon: const Icon(Icons.timer_outlined),
+            selectedIcon: const Icon(Icons.timer_rounded),
+            label: widget.controller.locale.languageCode == 'ar' ? 'التركيز' : 'Focus',
           ),
           NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights_rounded),
-            label: 'الإحصائيات',
+            icon: const Icon(Icons.insights_outlined),
+            selectedIcon: const Icon(Icons.insights_rounded),
+            label: widget.controller.locale.languageCode == 'ar' ? 'الإحصائيات' : 'Stats',
           ),
         ],
       ),
