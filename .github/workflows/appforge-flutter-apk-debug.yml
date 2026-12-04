@@ -32,7 +32,7 @@ jobs:
           cp pubspec.yaml /tmp/af_backup/pubspec.yaml 2>/dev/null || true
           PKG_NAME=$(python3 -c '
           import os, re
-          pkg = "myapp"
+          pkg = "milky_tasks_flutter_app"
           if os.path.exists("pubspec.yaml"):
               with open("pubspec.yaml", "r", encoding="utf-8", errors="ignore") as f:
                   for line in f:
@@ -43,8 +43,8 @@ jobs:
                               pkg = cand
                           break
           print(pkg)
-          ' 2>/dev/null || echo "myapp")
-          if [ -z "$PKG_NAME" ]; then PKG_NAME="myapp"; fi
+          ' 2>/dev/null || echo "milky_tasks_flutter_app")
+          if [ -z "$PKG_NAME" ]; then PKG_NAME="milky_tasks_flutter_app"; fi
           export PKG_NAME
           rm -rf android test ios web linux macos windows pubspec.yaml pubspec.lock
           if [ ! -f android/gradlew ]; then
@@ -62,7 +62,7 @@ jobs:
           fi
           python3 -c '
           import glob, os, re
-          pkg = os.environ.get("PKG_NAME", "myapp")
+          pkg = os.environ.get("PKG_NAME", "milky_tasks_flutter_app")
           if os.path.exists("pubspec.yaml"):
               with open("pubspec.yaml", "r", encoding="utf-8", errors="ignore") as f:
                   pub = f.read()
@@ -123,7 +123,7 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return MaterialApp(
-                title: 'إنجاز المهام الاحترافي',
+                title: 'milky_tasks_flutter_app',
                 debugShowCheckedModeBanner: false,
                 theme: ThemeData(
                   useMaterial3: true,
@@ -160,7 +160,7 @@ jobs:
                 child: Scaffold(
                   appBar: AppBar(
                     backgroundColor: const Color(0xFF09090D),
-                    title: const Text('إنجاز المهام الاحترافي', style: TextStyle(fontWeight: FontWeight.bold)),
+                    title: const Text('milky_tasks_flutter_app', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                   body: ListView.builder(
                     padding: const EdgeInsets.all(16),
@@ -187,10 +187,18 @@ jobs:
               flutter build apk --debug
             fi
           fi
+          APK_FILE="build/app/outputs/flutter-apk/app-debug.apk"
+          test -f "$APK_FILE"
+          APK_SIZE=$(wc -c < "$APK_FILE" | tr -d ' ')
+          echo "Verified Android Debug APK: $APK_FILE ($APK_SIZE bytes)"
+          if [ "$APK_SIZE" -lt 1000000 ]; then
+            echo "Error: APK binary size ($APK_SIZE bytes) is below 1 MB!"
+            exit 1
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: myapp-debug-apk-v2.4.0
+          name: milky_tasks_flutter_app-debug-apk-v1.0.0
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
