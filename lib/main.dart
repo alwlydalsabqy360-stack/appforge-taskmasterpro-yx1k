@@ -6,10 +6,10 @@ import 'screens/home_screen.dart';
 import 'screens/stats_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final controller = TaskController();
-  await controller.loadInitialData();
+  controller.loadInitialData();
   runApp(MilkyTasksApp(controller: controller));
 }
 
