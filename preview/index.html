@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="ar" dir="rtl" id="html-root">
 <head>
     <meta charset="UTF-8">
@@ -8,9 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8f9fe; transition: all 0.3s ease; }
-        .milky-card { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .modal { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: white; border-radius: 24px 24px 0 0; padding: 24px; box-shadow: 0 -10px 25px rgba(0,0,0,0.1); z-index: 50; }
-        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 40; }
+        .milky-card { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+        .modal { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: white; border-radius: 28px 28px 0 0; padding: 24px; box-shadow: 0 -10px 25px rgba(0,0,0,0.08); z-index: 50; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 40; }
+        .btn-indigo { background-color: #4f46e5; color: white; padding: 8px 16px; border-radius: 8px; font-weight: bold; }
     </style>
 </head>
 <body class="p-4">
@@ -18,67 +19,77 @@
         <header class="flex justify-between items-center mb-6">
             <h1 id="app-title" class="text-2xl font-bold text-gray-800">مهامي الحليبية</h1>
             <div class="flex gap-2">
-                <button onclick="toggleSettings()" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600">
+                <button onclick="toggleSettings()" class="w-10 h-10 bg-white rounded-full shadow-sm flex items-center justify-center text-indigo-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                 </button>
-                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                    </svg>
-                </div>
             </div>
         </header>
 
         <div class="mb-6">
-            <input type="text" id="search-input" placeholder="بحث عن مهمة..." class="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-400 outline-none">
+            <input type="text" id="search-input" placeholder="بحث عن مهمة..." class="w-full p-4 rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-indigo-400 outline-none">
         </div>
 
-        <div class="space-y-4" id="task-list">
+        <div class="space-y-3" id="task-list">
             <div class="milky-card p-4 flex items-center gap-4">
                 <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-indigo-600">
                 <div class="flex-1">
                     <h3 class="font-bold text-gray-800">مراجعة خطة المشروع</h3>
-                    <p class="text-sm text-gray-500">العمل</p>
+                    <p class="text-xs text-gray-400">العمل</p>
                 </div>
-                <span class="text-red-500">●</span>
+                <button class="text-red-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
             </div>
         </div>
 
         <!-- Settings Modal -->
         <div id="overlay" class="overlay" onclick="toggleSettings()"></div>
         <div id="settings-modal" class="modal">
-            <h2 id="settings-title" class="text-xl font-bold mb-4">الإعدادات</h2>
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="settings-title" class="text-xl font-bold text-gray-800">الإعدادات</h2>
+                <button onclick="toggleSettings()" class="text-gray-400">✕</button>
+            </div>
+            
             <div class="space-y-6">
-                <div class="flex justify-between items-center">
+                <div class="bg-indigo-50 p-4 rounded-2xl flex justify-between items-center">
                     <div>
-                        <p id="notif-label" class="font-bold">التنبيهات</p>
+                        <p id="perm-label" class="font-bold text-indigo-900">إذن التنبيهات</p>
+                        <p id="perm-sub" class="text-xs text-indigo-600">مطلوب لإرسال الإشعارات</p>
+                    </div>
+                    <button id="perm-btn" onclick="requestPerm()" class="btn-indigo text-sm">تفعيل</button>
+                </div>
+
+                <div class="flex justify-between items-center px-2">
+                    <div>
+                        <p id="notif-label" class="font-bold">التنبيهات الذكية</p>
                         <p id="notif-sub" class="text-xs text-gray-500">تلقي إشعارات المهام</p>
                     </div>
-                    <input type="checkbox" checked class="w-10 h-5 bg-indigo-600 rounded-full">
+                    <input type="checkbox" checked class="w-10 h-5 accent-indigo-600">
                 </div>
-                <div class="flex justify-between items-center">
+
+                <div class="flex justify-between items-center px-2">
                     <p id="lang-label" class="font-bold">اللغة</p>
-                    <select onchange="changeLang(this.value)" class="bg-gray-50 border border-gray-300 rounded-lg p-2">
+                    <select onchange="changeLang(this.value)" class="bg-gray-50 border-none rounded-lg p-2 text-sm">
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
                     </select>
                 </div>
             </div>
-            <button onclick="toggleSettings()" class="w-full mt-8 bg-indigo-600 text-white py-3 rounded-xl">إغلاق</button>
+            <button onclick="toggleSettings()" class="w-full mt-8 bg-gray-100 text-gray-600 py-3 rounded-xl font-bold">إغلاق</button>
         </div>
 
         <div class="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
-            <div class="bg-white rounded-2xl shadow-lg flex justify-around p-3 border border-gray-100">
+            <div class="bg-white rounded-3xl shadow-xl flex justify-around p-4 border border-gray-50">
                 <button class="text-indigo-600 flex flex-col items-center">
                     <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
-                    <span id="nav-tasks" class="text-xs mt-1">المهام</span>
+                    <span id="nav-tasks" class="text-[10px] mt-1 font-bold">المهام</span>
                 </button>
-                <button class="text-gray-400 flex flex-col items-center">
+                <button class="text-gray-300 flex flex-col items-center">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span id="nav-focus" class="text-xs mt-1">التركيز</span>
+                    <span id="nav-focus" class="text-[10px] mt-1 font-bold">التركيز</span>
                 </button>
             </div>
         </div>
@@ -93,6 +104,14 @@
             overlay.style.display = isVisible ? 'none' : 'block';
         }
 
+        function requestPerm() {
+            const btn = document.getElementById('perm-btn');
+            btn.innerText = 'تم التفعيل';
+            btn.classList.remove('btn-indigo');
+            btn.classList.add('bg-green-500', 'text-white');
+            document.getElementById('perm-sub').innerText = 'تم منح الإذن بنجاح';
+        }
+
         function changeLang(lang) {
             const root = document.getElementById('html-root');
             if (lang === 'en') {
@@ -101,22 +120,16 @@
                 document.getElementById('app-title').innerText = 'Milky Tasks';
                 document.getElementById('search-input').placeholder = 'Search tasks...';
                 document.getElementById('settings-title').innerText = 'Settings';
-                document.getElementById('notif-label').innerText = 'Notifications';
+                document.getElementById('perm-label').innerText = 'Notifications Permission';
+                document.getElementById('perm-sub').innerText = 'Required for alerts';
+                document.getElementById('perm-btn').innerText = 'Enable';
+                document.getElementById('notif-label').innerText = 'Smart Notifications';
                 document.getElementById('notif-sub').innerText = 'Receive task alerts';
                 document.getElementById('lang-label').innerText = 'Language';
                 document.getElementById('nav-tasks').innerText = 'Tasks';
                 document.getElementById('nav-focus').innerText = 'Focus';
             } else {
-                root.dir = 'rtl';
-                root.lang = 'ar';
-                document.getElementById('app-title').innerText = 'مهامي الحليبية';
-                document.getElementById('search-input').placeholder = 'بحث عن مهمة...';
-                document.getElementById('settings-title').innerText = 'الإعدادات';
-                document.getElementById('notif-label').innerText = 'التنبيهات';
-                document.getElementById('notif-sub').innerText = 'تلقي إشعارات المهام';
-                document.getElementById('lang-label').innerText = 'اللغة';
-                document.getElementById('nav-tasks').innerText = 'المهام';
-                document.getElementById('nav-focus').innerText = 'التركيز';
+                location.reload();
             }
         }
     </script>
