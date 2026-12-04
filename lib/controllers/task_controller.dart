@@ -19,6 +19,10 @@ class TaskController extends ChangeNotifier {
   bool _isDarkMode = false;
   int _completedFocusSessions = 0;
   bool _isLoaded = false;
+  
+  // New Settings State
+  Locale _locale = const Locale('ar');
+  bool _notificationsEnabled = true;
 
   List<TaskItem> get allTasks => List.unmodifiable(_tasks);
   TaskStatusFilter get statusFilter => _statusFilter;
@@ -27,6 +31,8 @@ class TaskController extends ChangeNotifier {
   bool get isDarkMode => _isDarkMode;
   int get completedFocusSessions => _completedFocusSessions;
   bool get isLoaded => _isLoaded;
+  Locale get locale => _locale;
+  bool get notificationsEnabled => _notificationsEnabled;
 
   int get totalCount => _tasks.length;
   int get completedCount => _tasks.where((t) => t.isCompleted).length;
@@ -67,6 +73,16 @@ class TaskController extends ChangeNotifier {
 
   void toggleTheme() {
     _isDarkMode = !_isDarkMode;
+    notifyListeners();
+  }
+
+  void setLocale(Locale locale) {
+    _locale = locale;
+    notifyListeners();
+  }
+
+  void toggleNotifications(bool value) {
+    _notificationsEnabled = value;
     notifyListeners();
   }
 
