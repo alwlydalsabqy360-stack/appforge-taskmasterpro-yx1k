@@ -20,9 +20,10 @@ class TaskController extends ChangeNotifier {
   int _completedFocusSessions = 0;
   bool _isLoaded = false;
   
-  // New Settings State
+  // Settings State
   Locale _locale = const Locale('ar');
   bool _notificationsEnabled = true;
+  bool _permissionGranted = false;
 
   List<TaskItem> get allTasks => List.unmodifiable(_tasks);
   TaskStatusFilter get statusFilter => _statusFilter;
@@ -33,6 +34,7 @@ class TaskController extends ChangeNotifier {
   bool get isLoaded => _isLoaded;
   Locale get locale => _locale;
   bool get notificationsEnabled => _notificationsEnabled;
+  bool get permissionGranted => _permissionGranted;
 
   int get totalCount => _tasks.length;
   int get completedCount => _tasks.where((t) => t.isCompleted).length;
@@ -83,6 +85,13 @@ class TaskController extends ChangeNotifier {
 
   void toggleNotifications(bool value) {
     _notificationsEnabled = value;
+    notifyListeners();
+  }
+
+  void requestNotificationPermission() {
+    // محاكاة طلب الإذن
+    _permissionGranted = true;
+    _notificationsEnabled = true;
     notifyListeners();
   }
 
