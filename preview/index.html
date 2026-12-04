@@ -60,22 +60,33 @@
     .chip { padding: 8px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text-dim); white-space: nowrap; cursor: pointer; font-size: 14px; }
     .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
     .task-list { display: flex; flex-direction: column; gap: 12px; }
-    .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 15px; }
+    .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 15px; position: relative; }
     .task-card.done { opacity: 0.6; }
     .task-card.done .task-title { text-decoration: line-through; color: var(--text-dim); }
     .check-box { width: 24px; height: 24px; border: 2px solid var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .task-card.done .check-box { background: var(--success); border-color: var(--success); }
     .task-info { flex: 1; }
     .task-title { font-weight: 600; font-size: 15px; }
-    .task-meta { font-size: 11px; color: var(--text-dim); }
-    .delete-btn { color: var(--danger); cursor: pointer; font-size: 18px; }
+    .task-meta { font-size: 11px; color: var(--accent); display: flex; gap: 8px; align-items: center; }
+    .priority-badge { background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; font-size: 9px; color: var(--text-dim); }
+    .actions { display: flex; gap: 10px; }
+    .action-btn { cursor: pointer; font-size: 16px; opacity: 0.7; }
+    .action-btn:hover { opacity: 1; }
     .fab { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; background: var(--accent); border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px var(--accent-glow); cursor: pointer; font-size: 30px; color: white; z-index: 100; }
+    
+    /* Notification Toast */
+    #toast { visibility: hidden; min-width: 250px; background-color: var(--accent); color: #fff; text-align: center; border-radius: 12px; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 100px; transform: translateX(-50%); font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+    #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 100px; opacity: 1;} }
+    @keyframes fadeout { from {bottom: 100px; opacity: 1;} to {bottom: 0; opacity: 0;} }
   </style>
 </head>
 <body>
+  <div id="toast">🔔 بدأ مؤقت التركيز! ركز على مهمتك الآن.</div>
+
   <div class="header">
     <h1>إنجاز المهام الاحترافي</h1>
-    <div style="font-size: 20px;">⚙️</div>
+    <div style="font-size: 20px; cursor: pointer;" onclick="alert('تم تفعيل صلاحيات الإشعارات')">⚙️</div>
   </div>
 
   <div class="hero-card">
@@ -113,14 +124,49 @@
 
   <script>
     let tasks = [
-      { id: 1, title: 'مراجعة التصميم النهائي لواجهة التطبيق', category: 'العمل', done: true },
-      { id: 2, title: 'إطلاق بناء APK السحابي للإصدار الجديد', category: 'عاجل', done: true },
-      { id: 3, title: 'تجهيز عرض المشروع للعميل ومراجعة الميزات', category: 'العمل', done: false },
-      { id: 4, title: 'جلسة قراءة هندسة البرمجيات (20 صفحة)', category: 'شخصي', done: false }
+      { id: 1, title: 'مراجعة التصميم النهائي لواجهة التطبيق', category: 'العمل', done: true, priority: 'عالية' },
+      { id: 2, title: 'إطلاق بناء APK السحابي للإصدار الجديد', category: 'عاجل', done: true, priority: 'عالية' },
+      { id: 3, title: 'تجهيز عرض المشروع للعميل ومراجعة الميزات', category: 'العمل', done: false, priority: 'متوسطة' },
+      { id: 4, title: 'جلسة قراءة هندسة البرمجيات (20 صفحة)', category: 'شخصي', done: false, priority: 'منخفضة' }
     ];
     let filter = 'الكل';
     let timer = null;
     let seconds = 1500;
+
+    function showToast() {
+      const x = document.getElementById("toast");
+      x.className = "show";
+      setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        btn.innerText = 'بدء التركيز';
+        btn.style.background = 'var(--accent)';
+      } else {
+        showToast();
+        btn.innerText = 'إيقاف';
+        btn.style.background = 'var(--danger)';
+        timer = setInterval(() => {
+          if (seconds > 0) {
+            seconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timer);
+            alert('انتهى الوقت! خذ استراحة.');
+          }
+        }, 1000);
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      document.getElementById('timerText').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
 
     function renderTasks() {
       const list = document.getElementById('taskList');
@@ -136,9 +182,15 @@
           <div class="check-box" onclick="toggleTask(${t.id})">${t.done ? '✓' : ''}</div>
           <div class="task-info">
             <div class="task-title">${t.title}</div>
-            <div class="task-meta">${t.category}</div>
+            <div class="task-meta">
+              <span>${t.category}</span>
+              <span class="priority-badge">${t.priority}</span>
+            </div>
           </div>
-          <div class="delete-btn" onclick="deleteTask(${t.id})">🗑</div>
+          <div class="actions">
+            <div class="action-btn" onclick="editTask(${t.id})">✏️</div>
+            <div class="action-btn" style="color:var(--danger)" onclick="deleteTask(${t.id})">🗑</div>
+          </div>
         `;
         list.appendChild(card);
       });
@@ -152,18 +204,34 @@
       document.getElementById('countText').innerText = `أنجزت ${done} من ${total} مهام`;
       document.getElementById('pctLabel').innerText = pct + '%';
       document.getElementById('progressRing').style.setProperty('--p', pct + '%');
-      document.getElementById('statusText').innerText = pct > 70 ? 'ممتاز جداً' : 'جيد جداً';
     }
 
     function toggleTask(id) {
-      const t = tasks.find(x => x.id === id);
-      if(t) t.done = !t.done;
+      const task = tasks.find(t => t.id === id);
+      task.done = !task.done;
       renderTasks();
     }
 
     function deleteTask(id) {
-      tasks = tasks.filter(x => x.id !== id);
+      tasks = tasks.filter(t => t.id !== id);
       renderTasks();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      const newTitle = prompt('تعديل المهمة:', task.title);
+      if (newTitle) {
+        task.title = newTitle;
+        renderTasks();
+      }
+    }
+
+    function addTask() {
+      const title = prompt('ما هي المهمة الجديدة؟');
+      if (title) {
+        tasks.unshift({ id: Date.now(), title, category: 'العمل', done: false, priority: 'متوسطة' });
+        renderTasks();
+      }
     }
 
     function setCategory(cat) {
@@ -172,38 +240,6 @@
         c.classList.toggle('active', c.innerText === cat);
       });
       renderTasks();
-    }
-
-    function addTask() {
-      const title = prompt('أدخل عنوان المهمة:');
-      if(title) {
-        tasks.unshift({ id: Date.now(), title, category: 'العمل', done: false });
-        renderTasks();
-      }
-    }
-
-    function toggleTimer() {
-      const btn = document.getElementById('timerBtn');
-      if(timer) {
-        clearInterval(timer);
-        timer = null;
-        btn.innerText = 'بدء التركيز';
-        btn.style.background = 'var(--accent)';
-      } else {
-        btn.innerText = 'إيقاف';
-        btn.style.background = 'var(--danger)';
-        timer = setInterval(() => {
-          if(seconds > 0) {
-            seconds--;
-            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-            const s = (seconds % 60).toString().padStart(2, '0');
-            document.getElementById('timerText').innerText = `${m}:${s}`;
-          } else {
-            clearInterval(timer);
-            alert('انتهى الوقت!');
-          }
-        }, 1000);
-      }
     }
 
     renderTasks();
