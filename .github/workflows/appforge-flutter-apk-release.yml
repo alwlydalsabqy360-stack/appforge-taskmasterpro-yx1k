@@ -1,0 +1,107 @@
+name: AppForge Flutter Release APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  build-apk-release:
+    runs-on: ubuntu-latest
+    env:
+      GRADLE_OPTS: "-Xmx4096m -Dfile.encoding=UTF-8"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Verify & Bootstrap Flutter Android Platform
+        run: |
+          mkdir -p /tmp/af_backup
+          cp -r lib /tmp/af_backup/ 2>/dev/null || true
+          cp pubspec.yaml /tmp/af_backup/pubspec.yaml 2>/dev/null || true
+          PKG_NAME=$(python3 -c '
+          import os, re
+          pkg = "myapp"
+          if os.path.exists("pubspec.yaml"):
+              with open("pubspec.yaml", "r", encoding="utf-8", errors="ignore") as f:
+                  for line in f:
+                      m = re.match(r"^name:\s*([a-zA-Z0-9_-]+)", line.strip())
+                      if m:
+                          cand = re.sub(r"[^a-z0-9_]", "_", m.group(1).lower()).strip("_")
+                          if cand and cand[0].isalpha():
+                              pkg = cand
+                          break
+          print(pkg)
+          ' 2>/dev/null || echo "myapp")
+          if [ -z "$PKG_NAME" ]; then PKG_NAME="myapp"; fi
+          export PKG_NAME
+          rm -rf android test ios web linux macos windows pubspec.yaml pubspec.lock
+          if [ ! -f android/gradlew ]; then
+            flutter create --platforms=android --project-name "$PKG_NAME" --org com.appforge .
+          fi
+          cp pubspec.yaml /tmp/af_clean_pubspec.yaml
+          rm -rf test
+          if [ -d /tmp/af_backup/lib ]; then
+            rm -rf lib
+            mkdir -p lib
+            cp -r /tmp/af_backup/lib/* lib/ 2>/dev/null || true
+          fi
+          if [ -f /tmp/af_backup/pubspec.yaml ]; then
+            cp /tmp/af_backup/pubspec.yaml pubspec.yaml
+          fi
+          python3 -c '
+          import glob, os, re
+          pkg = os.environ.get("PKG_NAME", "myapp")
+          if os.path.exists("pubspec.yaml"):
+              with open("pubspec.yaml", "r", encoding="utf-8", errors="ignore") as f:
+                  pub = f.read()
+              pub = re.sub(r"^name:\s*.*$", f"name: {pkg}", pub, count=1, flags=re.M)
+              with open("pubspec.yaml", "w", encoding="utf-8") as f:
+                  f.write(pub)
+          flutter_mods = {"material","cupertino","services","widgets","foundation","rendering","painting","gestures","animation","scheduler","physics","semantics"}
+          for p in glob.glob("lib/**/*.dart", recursive=True):
+              with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                  c = f.read()
+              def repl(m):
+                  mod, rel = m.group(1), m.group(2)
+                  stem = rel[:-5] if rel.endswith(".dart") else rel
+                  if stem in flutter_mods:
+                      return f"package:flutter/{rel}"
+                  if mod != "flutter" and os.path.exists(os.path.join("lib", rel)):
+                      return f"package:{pkg}/{rel}"
+                  return m.group(0)
+              nc = re.sub(r"package:([a-zA-Z0-9_]+)/([a-zA-Z0-9_/.]+\.dart)", repl, c)
+              if nc != c:
+                  with open(p, "w", encoding="utf-8") as f:
+                      f.write(nc)
+          ' 2>/dev/null || true
+          if ! flutter pub get; then
+            cp /tmp/af_clean_pubspec.yaml pubspec.yaml
+            flutter pub get
+          fi
+
+      - name: Build Release APK
+        run: |
+          if ! flutter build apk --release --no-tree-shake-icons; then
+            cp /tmp/af_clean_pubspec.yaml pubspec.yaml
+            flutter pub get
+            flutter build apk --release --no-tree-shake-icons
+          fi
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: myapp-release-apk-v2.4.0
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
