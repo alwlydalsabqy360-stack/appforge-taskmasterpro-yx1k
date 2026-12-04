@@ -6,10 +6,10 @@ import 'screens/home_screen.dart';
 import 'screens/stats_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final controller = TaskController();
-  controller.loadInitialData();
+  await controller.loadInitialData();
   runApp(MilkyTasksApp(controller: controller));
 }
 
@@ -26,7 +26,7 @@ class MilkyTasksApp extends StatelessWidget {
         return MaterialApp(
           title: 'مهامي الحليبية',
           debugShowCheckedModeBanner: false,
-          locale: controller.locale,
+          locale: const Locale('ar'),
           supportedLocales: const [
             Locale('ar'),
             Locale('en'),
@@ -74,21 +74,21 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        destinations: [
+        destinations: const [
           NavigationDestination(
-            icon: const Icon(Icons.check_box_outlined),
-            selectedIcon: const Icon(Icons.check_box_rounded),
-            label: widget.controller.locale.languageCode == 'ar' ? 'المهام' : 'Tasks',
+            icon: Icon(Icons.check_box_outlined),
+            selectedIcon: Icon(Icons.check_box_rounded),
+            label: 'المهام',
           ),
           NavigationDestination(
-            icon: const Icon(Icons.timer_outlined),
-            selectedIcon: const Icon(Icons.timer_rounded),
-            label: widget.controller.locale.languageCode == 'ar' ? 'التركيز' : 'Focus',
+            icon: Icon(Icons.timer_outlined),
+            selectedIcon: Icon(Icons.timer_rounded),
+            label: 'التركيز',
           ),
           NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded),
-            label: widget.controller.locale.languageCode == 'ar' ? 'الإحصائيات' : 'Stats',
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights_rounded),
+            label: 'الإحصائيات',
           ),
         ],
       ),
