@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنجاز المهام الاحترافي | Pro Task Master</title>
+  <style>
+    :root {
+      --bg: #050507;
+      --card: #111118;
+      --card-hover: #161622;
+      --border: #1E1E2A;
+      --accent: #0EA5E9;
+      --accent-glow: rgba(14, 165, 233, 0.2);
+      --text-main: #F8FAFC;
+      --text-dim: #94A3B8;
+      --gold: #F59E0B;
+      --success: #10B981;
+      --danger: #EF4444;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.6;
+      padding-bottom: 100px;
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header h1 { font-size: 22px; font-weight: 800; margin: 0; background: linear-gradient(to left, #FFF, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-card {
+      background: linear-gradient(135deg, #0F172A 0%, #050507 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .hero-content { display: flex; justify-content: space-between; align-items: center; }
+    .progress-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: conic-gradient(var(--accent) var(--p, 0%), #1E293B 0);
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .progress-circle::before { content: ''; position: absolute; width: 64px; height: 64px; background: #0F172A; border-radius: 50%; }
+    .progress-circle span { position: relative; font-weight: 800; font-size: 18px; color: var(--accent); }
+    .pomo-timer {
+      background: rgba(255,255,255,0.03); border-radius: 16px; padding: 12px 20px; margin-top: 20px;
+      display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .timer-display { font-family: monospace; font-size: 24px; color: var(--gold); font-weight: bold; }
+    .btn-pomo { background: var(--accent); color: white; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .search-bar { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; color: white; margin-bottom: 16px; outline: none; }
+    .chips { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; }
+    .chip { padding: 8px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text-dim); white-space: nowrap; cursor: pointer; font-size: 14px; }
+    .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .task-list { display: flex; flex-direction: column; gap: 12px; }
+    .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 15px; }
+    .task-card.done { opacity: 0.6; }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--text-dim); }
+    .check-box { width: 24px; height: 24px; border: 2px solid var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .task-card.done .check-box { background: var(--success); border-color: var(--success); }
+    .task-info { flex: 1; }
+    .task-title { font-weight: 600; font-size: 15px; }
+    .task-meta { font-size: 11px; color: var(--text-dim); }
+    .delete-btn { color: var(--danger); cursor: pointer; font-size: 18px; }
+    .fab { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; background: var(--accent); border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px var(--accent-glow); cursor: pointer; font-size: 30px; color: white; z-index: 100; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>إنجاز المهام الاحترافي</h1>
+    <div style="font-size: 20px;">⚙️</div>
+  </div>
+
+  <div class="hero-card">
+    <div class="hero-content">
+      <div>
+        <div style="color: var(--text-dim); font-size: 13px;">مستوى الإنتاجية اليومي</div>
+        <div id="statusText" style="font-size: 24px; font-weight: 800; margin: 5px 0;">جيد جداً</div>
+        <div id="countText" style="color: var(--accent); font-size: 13px; font-weight: 600;">أنجزت 2 من 4 مهام</div>
+      </div>
+      <div class="progress-circle" id="progressRing" style="--p: 50%">
+        <span id="pctLabel">50%</span>
+      </div>
+    </div>
+    <div class="pomo-timer">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 18px;">⏱</span>
+        <span class="timer-display" id="timerText">25:00</span>
+      </div>
+      <button class="btn-pomo" onclick="toggleTimer()" id="timerBtn">بدء التركيز</button>
+    </div>
+  </div>
+
+  <input type="text" class="search-bar" placeholder="ابحث عن مهمة..." oninput="renderTasks()" id="searchInput">
+
+  <div class="chips">
+    <div class="chip active" onclick="setCategory('الكل')">الكل</div>
+    <div class="chip" onclick="setCategory('العمل')">العمل</div>
+    <div class="chip" onclick="setCategory('شخصي')">شخصي</div>
+    <div class="chip" onclick="setCategory('عاجل')">عاجل</div>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+
+  <div class="fab" onclick="addTask()">+</div>
+
+  <script>
+    let tasks = [
+      { id: 1, title: 'مراجعة التصميم النهائي لواجهة التطبيق', category: 'العمل', done: true },
+      { id: 2, title: 'إطلاق بناء APK السحابي للإصدار الجديد', category: 'عاجل', done: true },
+      { id: 3, title: 'تجهيز عرض المشروع للعميل ومراجعة الميزات', category: 'العمل', done: false },
+      { id: 4, title: 'جلسة قراءة هندسة البرمجيات (20 صفحة)', category: 'شخصي', done: false }
+    ];
+    let filter = 'الكل';
+    let timer = null;
+    let seconds = 1500;
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      list.innerHTML = '';
+      
+      const filtered = tasks.filter(t => (filter === 'الكل' || t.category === filter) && t.title.toLowerCase().includes(search));
+      
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = `task-card ${t.done ? 'done' : ''}`;
+        card.innerHTML = `
+          <div class="check-box" onclick="toggleTask(${t.id})">${t.done ? '✓' : ''}</div>
+          <div class="task-info">
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">${t.category}</div>
+          </div>
+          <div class="delete-btn" onclick="deleteTask(${t.id})">🗑</div>
+        `;
+        list.appendChild(card);
+      });
+      updateStats();
+    }
+
+    function updateStats() {
+      const done = tasks.filter(t => t.done).length;
+      const total = tasks.length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('countText').innerText = `أنجزت ${done} من ${total} مهام`;
+      document.getElementById('pctLabel').innerText = pct + '%';
+      document.getElementById('progressRing').style.setProperty('--p', pct + '%');
+      document.getElementById('statusText').innerText = pct > 70 ? 'ممتاز جداً' : 'جيد جداً';
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if(t) t.done = !t.done;
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      renderTasks();
+    }
+
+    function setCategory(cat) {
+      filter = cat;
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', c.innerText === cat);
+      });
+      renderTasks();
+    }
+
+    function addTask() {
+      const title = prompt('أدخل عنوان المهمة:');
+      if(title) {
+        tasks.unshift({ id: Date.now(), title, category: 'العمل', done: false });
+        renderTasks();
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if(timer) {
+        clearInterval(timer);
+        timer = null;
+        btn.innerText = 'بدء التركيز';
+        btn.style.background = 'var(--accent)';
+      } else {
+        btn.innerText = 'إيقاف';
+        btn.style.background = 'var(--danger)';
+        timer = setInterval(() => {
+          if(seconds > 0) {
+            seconds--;
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerText').innerText = `${m}:${s}`;
+          } else {
+            clearInterval(timer);
+            alert('انتهى الوقت!');
+          }
+        }, 1000);
+      }
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
