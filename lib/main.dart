@@ -10,12 +10,14 @@ class TaskItem {
   String title;
   String category;
   bool completed;
+  String priority;
 
   TaskItem({
     required this.id,
     required this.title,
     required this.category,
     this.completed = false,
+    this.priority = 'متوسطة',
   });
 }
 
@@ -24,8 +26,7 @@ class TaskMasterProApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'إنجاز المهام الاحترافي',
+    return MaterialApp(      title: 'إنجاز المهام الاحترافي',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -61,10 +62,10 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
   Timer? _timer;
 
   final List<TaskItem> _tasks = [
-    TaskItem(id: '1', title: 'مراجعة التصميم النهائي لواجهة التطبيق', category: 'العمل', completed: true),
-    TaskItem(id: '2', title: 'إطلاق بناء APK السحابي للإصدار الجديد', category: 'عاجل', completed: true),
-    TaskItem(id: '3', title: 'تجهيز عرض المشروع للعميل ومراجعة الميزات', category: 'العمل', completed: false),
-    TaskItem(id: '4', title: 'جلسة قراءة هندسة البرمجيات (20 صفحة)', category: 'شخصي', completed: false),
+    TaskItem(id: '1', title: 'مراجعة التصميم النهائي لواجهة التطبيق', category: 'العمل', completed: true, priority: 'عالية'),
+    TaskItem(id: '2', title: 'إطلاق بناء APK السحابي للإصدار الجديد', category: 'عاجل', completed: true, priority: 'عالية'),
+    TaskItem(id: '3', title: 'تجهيز عرض المشروع للعميل ومراجعة الميزات', category: 'العمل', completed: false, priority: 'متوسطة'),
+    TaskItem(id: '4', title: 'جلسة قراءة هندسة البرمجيات (20 صفحة)', category: 'شخصي', completed: false, priority: 'منخفضة'),
   ];
 
   void _toggleTimer() {
@@ -72,6 +73,15 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
       _timer?.cancel();
       setState(() => _timerRunning = false);
     } else {
+      // محاكاة إشعار عند بدء المؤقت
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('🔔 بدأ مؤقت التركيز! ركز على مهمتك الآن.'),
+          backgroundColor: Color(0xFF0EA5E9),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      
       setState(() => _timerRunning = true);
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         if (_pomodoroSeconds > 0) {
@@ -104,9 +114,10 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
     return "${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}";
   }
 
-  void _showAddTaskSheet() {
-    final controller = TextEditingController();
-    String category = 'العمل';
+  void _showTaskSheet({TaskItem? task}) {
+    final controller = TextEditingController(text: task?.title ?? '');
+    String category = task?.category ?? 'العمل';
+    String priority = task?.priority ?? 'متوسطة';
 
     showModalBottomSheet(
       context: context,
@@ -120,7 +131,7 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('إضافة مهمة جديدة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+              Text(task == null ? 'إضافة مهمة جديدة' : 'تعديل المهمة', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: 16),
               TextField(
                 controller: controller,
@@ -133,12 +144,23 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              const Text('الفئة:', style: TextStyle(color: Colors.grey)),
               Wrap(
                 spacing: 8,
                 children: ['العمل', 'شخصي', 'عاجل'].map((cat) => ChoiceChip(
                   label: Text(cat),
                   selected: category == cat,
                   onSelected: (_) => setSheetState(() => category = cat),
+                )).toList(),
+              ),
+              const SizedBox(height: 16),
+              const Text('الأولوية:', style: TextStyle(color: Colors.grey)),
+              Wrap(
+                spacing: 8,
+                children: ['عالية', 'متوسطة', 'منخفضة'].map((prio) => ChoiceChip(
+                  label: Text(prio),
+                  selected: priority == prio,
+                  onSelected: (_) => setSheetState(() => priority = prio),
                 )).toList(),
               ),
               const SizedBox(height: 24),
@@ -148,12 +170,20 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
                 child: FilledButton(
                   onPressed: () {
                     if (controller.text.isNotEmpty) {
-                      setState(() => _tasks.insert(0, TaskItem(id: DateTime.now().toString(), title: controller.text, category: category)));
+                      setState(() {
+                        if (task == null) {
+                          _tasks.insert(0, TaskItem(id: DateTime.now().toString(), title: controller.text, category: category, priority: priority));
+                        } else {
+                          task.title = controller.text;
+                          task.category = category;
+                          task.priority = priority;
+                        }
+                      });
                       Navigator.pop(ctx);
                     }
                   },
                   style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  child: const Text('حفظ المهمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(task == null ? 'حفظ المهمة' : 'تحديث المهمة', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -177,14 +207,14 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        onPressed: _showAddTaskSheet,
+        onPressed: () => _showTaskSheet(),
         backgroundColor: const Color(0xFF0EA5E9),
         child: const Icon(Icons.add, color: Colors.white, size: 30),
       ),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 280,
+            expandedHeight: 240,
             pinned: true,
             backgroundColor: const Color(0xFF050507),
             flexibleSpace: FlexibleSpaceBar(
@@ -197,65 +227,32 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
                     end: Alignment.bottomCenter,
                   ),
                 ),
-                child: Column(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('مستوى الإنتاجية اليومي', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                            Text(progress > 0.7 ? 'ممتاز جداً' : 'جيد جداً', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                            Text('أنجزت $completedCount من $totalCount مهام', style: const TextStyle(color: Color(0xFF0EA5E9), fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 80, height: 80,
-                              child: CircularProgressIndicator(
-                                value: progress,
-                                strokeWidth: 8,
-                                backgroundColor: Colors.white10,
-                                color: const Color(0xFF0EA5E9),
-                              ),
-                            ),
-                            Text('${(progress * 100).toInt()}%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                          ],
-                        )
+                        const Text('مستوى الإنتاجية اليومي', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                        const Text('جيد جداً', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
+                        Text('أنجزت $completedCount من $totalCount مهام', style: const TextStyle(color: Color(0xFF0EA5E9), fontWeight: FontWeight.bold)),
                       ],
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.timer_outlined, color: Colors.amber),
-                              const SizedBox(width: 10),
-                              Text(_formatTime(_pomodoroSeconds), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                            ],
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 80, height: 80,
+                          child: CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 8,
+                            backgroundColor: Colors.white10,
+                            color: const Color(0xFF0EA5E9),
                           ),
-                          ElevatedButton(
-                            onPressed: _toggleTimer,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _timerRunning ? Colors.redAccent : const Color(0xFF0EA5E9),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                            child: Text(_timerRunning ? 'إيقاف' : 'بدء التركيز'),
-                          )
-                        ],
-                      ),
+                        ),
+                        Text('${(progress * 100).toInt()}%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      ],
                     )
                   ],
                 ),
@@ -267,14 +264,44 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF111118),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.timer_outlined, color: Colors.amber, size: 28),
+                            const SizedBox(width: 12),
+                            Text(_formatTime(_pomodoroSeconds), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                          ],
+                        ),
+                        ElevatedButton(
+                          onPressed: _toggleTimer,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _timerRunning ? Colors.redAccent : const Color(0xFF0EA5E9),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: Text(_timerRunning ? 'إيقاف' : 'بدء التركيز'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   TextField(
-                    onChanged: (val) => setState(() => _searchQuery = val),
+                    onChanged: (v) => setState(() => _searchQuery = v),
                     decoration: InputDecoration(
                       hintText: 'ابحث عن مهمة...',
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
                       filled: true,
                       fillColor: const Color(0xFF111118),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF1E1E2A))),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -286,7 +313,7 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
                         child: ChoiceChip(
                           label: Text(cat),
                           selected: _selectedCategory == cat,
-                          onSelected: (_) => setState(() => _selectedCategory = cat),
+                          onSelected: (s) => setState(() => _selectedCategory = cat),
                         ),
                       )).toList(),
                     ),
@@ -295,59 +322,53 @@ class _TaskMasterHomeScreenState extends State<TaskMasterHomeScreen> {
               ),
             ),
           ),
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (ctx, index) {
-                final task = filteredTasks[index];
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111118),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFF1E1E2A)),
+          SliverList(delegate: SliverChildBuilderDelegate(
+            (ctx, i) {
+              final task = filteredTasks[i];
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF111118),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                ),
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Checkbox(
+                    value: task.completed,
+                    activeColor: Colors.green,
+                    onChanged: (v) => setState(() => task.completed = v!),
                   ),
-                  child: Row(
+                  title: Text(task.title, style: TextStyle(
+                    decoration: task.completed ? TextDecoration.lineThrough : null,
+                    color: task.completed ? Colors.grey : Colors.white,
+                    fontWeight: FontWeight.w500,
+                  )),
+                  subtitle: Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => setState(() => task.completed = !task.completed),
-                        child: Container(
-                          width: 26, height: 26,
-                          decoration: BoxDecoration(
-                            color: task.completed ? Colors.green : Colors.transparent,
-                            border: Border.all(color: task.completed ? Colors.green : const Color(0xFF0EA5E9), width: 2),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: task.completed ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
-                        ),
+                      Text(task.category, style: const TextStyle(fontSize: 12, color: Color(0xFF0EA5E9))),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(4)),
+                        child: Text(task.priority, style: const TextStyle(fontSize: 10, color: Colors.grey)),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(task.title, style: TextStyle(
-                              fontSize: 15, 
-                              fontWeight: FontWeight.w600,
-                              decoration: task.completed ? TextDecoration.lineThrough : null,
-                              color: task.completed ? Colors.grey : Colors.white,
-                            )),
-                            Text(task.category, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                        onPressed: () => setState(() => _tasks.removeWhere((t) => t.id == task.id)),
-                      )
                     ],
                   ),
-                );
-              },
-              childCount: filteredTasks.length,
-            ),
-          ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(icon: const Icon(Icons.edit_outlined, size: 20, color: Colors.grey), onPressed: () => _showTaskSheet(task: task)),
+                      IconButton(icon: const Icon(Icons.delete_outline, size: 20, color: Colors.redAccent), onPressed: () => setState(() => _tasks.remove(task))),
+                    ],
+                  ),
+                ),
+              );
+            },
+            childCount: filteredTasks.length,
+          )),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
     );
